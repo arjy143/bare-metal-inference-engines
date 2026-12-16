@@ -1,0 +1,2 @@
+{"chat_template_kwargs":{"enable_thinking":true},
+ "messages":[{"role":"user","content":"Q1"},{"role":"assistant","content":"A1"},{"role":"user","content":"Q2"},{"role":"assistant","content":"<think>r2</think>A2"},{"role":"user","content":"<tool_response>\nx\n</tool_response>"}]}

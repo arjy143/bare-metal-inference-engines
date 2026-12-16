@@ -1,0 +1,8 @@
+# The engine image only needs the sources. Above all, keep models/ (13+ GB) out
+# of the build context; the model is bind-mounted read-only at run time instead.
+*
+!Makefile
+!src/
+!tools/
+src/*.o
+tools/__pycache__

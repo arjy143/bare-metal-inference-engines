@@ -1,0 +1,9 @@
+{"tools":[{"type":"function","function":{"name":"run_shell","parameters":{"type":"object","properties":{"command":{"type":"string"},"timeout":{"type":"integer"},"verbose":{"type":"boolean"},"env":{"type":"object"}}}}}],
+ "messages":[{"role":"user","content":"First question"},
+  {"role":"assistant","content":"<think>\nold reasoning\n</think>\n\nOld answer."},
+  {"role":"user","content":[{"type":"text","text":"Second "},{"type":"text","text":"question"}]},
+  {"role":"assistant","content":"Let me check.","tool_calls":[{"id":"c1","type":"function","function":{"name":"run_shell","arguments":"{\"command\":\"ls -la\",\"timeout\":30,\"verbose\":true,\"env\":{\"A\":\"1\",\"B\":[1,2]}}"}},{"id":"c2","type":"function","function":{"name":"run_shell","arguments":"{\"command\":\"pwd\"}"}}]},
+  {"role":"tool","tool_call_id":"c1","content":"file1\nfile2"},
+  {"role":"tool","tool_call_id":"c2","content":"/home"},
+  {"role":"assistant","content":null,"reasoning_content":"thinking about results","tool_calls":[{"id":"c3","type":"function","function":{"name":"run_shell","arguments":"{\"command\":\"cat file1\"}"}}]},
+  {"role":"tool","tool_call_id":"c3","content":"contents"}]}

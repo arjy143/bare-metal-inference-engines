@@ -1,0 +1,120 @@
+# Sandbox for running Qwen3.5-35B-A3B through `ik serve` with a tool-using agent.
+#
+#   engine  : `ik serve`, static binary in an empty image. No internet, model read-only.
+#   agent   : the harness that runs the model's tool calls. No direct internet;
+#             can reach the engine and the proxy, and write only to ./work.
+#   proxy   : Squid, the only container with an outside route. Allows only the
+#             domains in proxy/allowed_domains.txt, and never LAN/host addresses.
+#
+#   docker compose up -d --build        # engine + proxy
+#   docker compose run --rm agent       # interactive agent (Ctrl-D to leave)
+#   ./verify.sh                         # check that the walls hold
+#
+# See README.md in this folder for details.
+
+name: ik-sandbox
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  engine:
+    <<: *hardening
+    build:
+      context: ..                       # repo root; ../.dockerignore keeps models/ out
+      dockerfile: sandbox/engine.Dockerfile
+    image: ik-engine:local
+    init: true                          # forwards SIGTERM; ik has no handler as PID 1
+    user: "1000:1000"
+    networks: [sandbox]                 # internal only: no route out at all
+    command: ["serve", "-m", "/models/model.ikm", "--host", "0.0.0.0", "--port", "8080", "-t", "4"]
+    volumes:
+      - ${IK_MODEL:-../models/qwen35.ikm}:/models/model.ikm:ro
+    pids_limit: 64
+    # No mem_limit: the 10.9 GB model is mmap'ed and its page cache is charged to
+    # this container, so any limit below ~13 GB would make it page from disk.
+    # For --mlock (add "--mlock" to command) uncomment:
+    # cap_add: [IPC_LOCK]
+    # ulimits: { memlock: -1 }
+    restart: unless-stopped
+
+  agent:
+    <<: *hardening
+    build: ./agent
+    image: ik-agent:local
+    profiles: [agent]                   # not started by `up`; use `docker compose run --rm agent`
+    init: true                          # reaps processes the model's commands leave behind
+    user: "1000:1000"
+    networks: [sandbox]
+    depends_on: [engine, proxy]
+    environment:
+      OPENAI_BASE_URL: http://engine:8080/v1
+      OPENAI_API_KEY: local             # ik ignores it; some harnesses insist on one
+      HTTP_PROXY: http://proxy:3128
+      HTTPS_PROXY: http://proxy:3128
+      http_proxy: http://proxy:3128     # many tools read only the lowercase names
+      https_proxy: http://proxy:3128
+      NO_PROXY: engine,localhost,127.0.0.1   # talk to the engine directly, not via Squid
+      no_proxy: engine,localhost,127.0.0.1
+      HOME: /tmp
+    volumes:
+      - ./work:/work                    # the only folder it can write that persists
+    tmpfs:
+      - /tmp:size=512m,mode=1777        # scratch space; noexec by default
+    working_dir: /work
+    # Docker's embedded DNS still resolves "engine" and "proxy". This sends every
+    # other lookup to an unroutable address, so DNS cannot be used to leak data
+    # even on Docker versions affected by CVE-2024-29018.
+    dns: [192.0.2.1]
+    pids_limit: 256
+    mem_limit: 2g
+    cpus: 1.0                           # leave the other three threads to the engine
+    stdin_open: true
+    tty: true
+
+  proxy:
+    image: ubuntu/squid:latest          # pin a digest once you have pulled it
+    networks: [sandbox, outside]        # the only bridge between the two
+    user: proxy                         # run unprivileged from the start
+    entrypoint: ["squid", "-N", "-d", "1", "-f", "/etc/squid/squid.conf"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./proxy/squid.conf:/etc/squid/squid.conf:ro
+      - ./proxy/allowed_domains.txt:/etc/squid/allowed_domains.txt:ro
+    tmpfs:
+      - /var/spool/squid:mode=1777
+      - /var/log/squid:mode=1777
+      - /var/cache/squid:mode=1777
+      - /run:mode=1777
+      - /tmp:mode=1777
+    pids_limit: 128
+    mem_limit: 256m
+    restart: unless-stopped
+
+  # Optional: reach the engine from the host at http://127.0.0.1:8080/v1
+  #   docker compose --profile host-access up -d
+  # Containers on an internal network can't publish ports, so this relay sits on
+  # both sides. It forwards to the engine and nowhere else, and listens on host
+  # loopback only.
+  host-gateway:
+    image: alpine/socat:latest
+    profiles: [host-access]
+    networks: [sandbox, hostlink]
+    command: ["TCP-LISTEN:8080,fork,reuseaddr", "TCP:engine:8080"]
+    ports: ["127.0.0.1:8080:8080"]
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on: [engine]
+    restart: unless-stopped
+
+networks:
+  sandbox:
+    internal: true                      # Docker gives this network no external route
+  outside: {}
+  hostlink: {}

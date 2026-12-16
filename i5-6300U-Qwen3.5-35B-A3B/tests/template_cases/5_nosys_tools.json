@@ -1,0 +1,2 @@
+{"tools":[{"type":"function","function":{"name":"f","parameters":{"type":"object","properties":{"x":{"type":"number"}}}}}],
+ "messages":[{"role":"user","content":"call f"},{"role":"assistant","content":"","tool_calls":[{"type":"function","function":{"name":"f","arguments":"{\"x\": 1.5}"}}]},{"role":"tool","content":"ok"},{"role":"assistant","content":"done"},{"role":"user","content":"thanks"}]}

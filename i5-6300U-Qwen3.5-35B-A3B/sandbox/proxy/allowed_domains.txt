@@ -1,0 +1,13 @@
+# One domain per line. "example.com" matches only that host;
+# ".example.com" matches it and every subdomain.
+# Every domain here can also be used to send data out (uploads, query strings),
+# so keep the list short. Apply changes with: docker compose restart proxy
+#
+# example.com is harmless and is used by verify.sh; remove it if you like.
+example.com
+
+# Examples, uncomment as needed:
+# pypi.org
+# files.pythonhosted.org
+# .wikipedia.org
+# docs.python.org
