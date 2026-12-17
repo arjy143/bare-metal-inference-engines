@@ -56,6 +56,8 @@ __device__ __forceinline__ unsigned long long gtimer() {
 }
 __device__ unsigned long long d_stamps[1024];
 __device__ short d_trace[64][8]; // selected experts per layer of the last token (debug)
+__device__ int d_skip;
+__device__ unsigned long long d_prev_head, d_gap_sum, d_gap_n; // GPU idle time between tokens
 __global__ void k_stamp(int i) { d_stamps[i] = gtimer(); }
 __device__ uint2 d_iq3_signs[128];   // per 7-bit sign index: byte masks 0x00/0xFF for 8 weights
 __constant__ int8_t c_kvalues_iq4nl[16];
@@ -332,6 +334,7 @@ __device__ void gemv_block(const GemvJob &job, int bid, uint32_t *grid, uint2 *s
 }
 
 __global__ void __launch_bounds__(256) k_gemv(GemvJob job) {
+    if (d_skip) return;
     __shared__ uint32_t grid[256];
     __shared__ uint2 signs[128];
     if (job.has_iq3) load_tables(grid, signs);
@@ -360,14 +363,23 @@ __global__ void __launch_bounds__(1024) k_begin(Mailbox *mb, Ctrl *ctrl, float *
                                                 float *xn, ActQ8 act) {
     __shared__ float sh[32];
     __shared__ uint32_t s_seq;
+    __shared__ int s_skip;
     if (threadIdx.x == 0) {
         uint32_t want = ctrl->seq + 1;
         while (*(volatile uint32_t *)&mb->tok_flag.v != want) {}
         __threadfence_system();
         s_seq = want;
+        s_skip = *(volatile int *)&mb->skip;
+        unsigned long long now = gtimer();
+        if (!s_skip && d_prev_head && now - d_prev_head < 50000000ull) { d_gap_sum += now - d_prev_head; d_gap_n++; }
         d_tl[40][0] = gtimer();
     }
     __syncthreads();
+    if (s_skip) { // cancelled pre-launch: consume the sequence number, run nothing
+        if (threadIdx.x == 0) { ctrl->seq = s_seq; d_skip = 1; }
+        return;
+    }
+    if (threadIdx.x == 0) d_skip = 0;
     const int t = threadIdx.x;
     volatile float *emb = mb->emb;
     x[t] = emb[t];
@@ -412,6 +424,7 @@ struct RouterArgs {
 };
 
 __global__ void __launch_bounds__(256) k_router(RouterArgs ra) {
+    if (d_skip) return;
     const int warp = threadIdx.x >> 5, lane = threadIdx.x & 31, t = threadIdx.x;
     const int row = blockIdx.x; // 257 blocks: 256 experts + shared-expert gate
     __shared__ bool last;
@@ -563,6 +576,7 @@ __device__ __forceinline__ MatDev slot_mat(const MatDev &rel, const uint8_t *bas
 }
 
 __global__ void __launch_bounds__(256) k_moe_gate_up(MoeArgs a) {
+    if (d_skip) return;
     __shared__ uint32_t grid[256];
     __shared__ uint2 signs[128];
     const int e = blockIdx.x / (FF / 32);
@@ -609,6 +623,7 @@ struct DownTail {
 };
 
 __global__ void __launch_bounds__(256) k_moe_down(MoeArgs a, DownTail t) {
+    if (d_skip) return;
     __shared__ uint32_t grid[256];
     __shared__ uint2 signs[128];
     __shared__ bool last;
@@ -692,6 +707,7 @@ struct DeltaArgs {
 };
 
 __global__ void __launch_bounds__(512) k_deltanet(DeltaArgs a) {
+    if (d_skip) return;
     const int h = blockIdx.x;      // value head 0..31
     const int kh = h % 16;         // key head (ggml repeat semantics)
     const int t = threadIdx.x;     // 0..511
@@ -813,6 +829,7 @@ __device__ __forceinline__ void rope_neox_64(float *x /*smem 256*/, int pos, flo
 
 // q/k norm + rope, write K/V to cache. grid = 16 + 2 blocks of 256 threads
 __global__ void __launch_bounds__(256) k_attn_prep(AttnArgs a) {
+    if (d_skip) return;
     __shared__ float buf[256], sh[32];
     const int b = blockIdx.x, t = threadIdx.x;
     const int pos = a.ctrl->pos;
@@ -840,6 +857,7 @@ __global__ void __launch_bounds__(256) k_attn_prep(AttnArgs a) {
 
 // partial attention: grid (16 heads, ATT_NSPLIT), 256 threads (8 warps)
 __global__ void __launch_bounds__(256) k_attn(AttnArgs a) {
+    if (d_skip) return;
     const int h = blockIdx.x, sp = blockIdx.y;
     const int kv = h / 8;
     const int n = a.ctrl->pos + 1;
@@ -902,6 +920,7 @@ __global__ void __launch_bounds__(256) k_attn(AttnArgs a) {
 
 // merge splits, apply sigmoid gate, quantise. grid 16 blocks x 256 threads
 __global__ void __launch_bounds__(256) k_attn_merge(AttnArgs a) {
+    if (d_skip) return;
     const int h = blockIdx.x, t = threadIdx.x;
     float M = -INFINITY;
     for (int s = 0; s < ATT_NSPLIT; s++) M = fmaxf(M, a.part[((size_t)h * ATT_NSPLIT + s) * 258]);
@@ -938,6 +957,7 @@ __device__ __forceinline__ unsigned long long pack_best(float v, int idx) {
 }
 
 __global__ void __launch_bounds__(256) k_head(HeadArgs a) {
+    if (d_skip) return;
     __shared__ unsigned long long best[8];
     __shared__ bool last;
     const int warp = threadIdx.x >> 5, lane = threadIdx.x & 31;
@@ -974,7 +994,7 @@ __global__ void __launch_bounds__(256) k_head(HeadArgs a) {
         int idx = (int)(0xffffffffu - (uint32_t)(b & 0xffffffffu));
         uint32_t ob = (uint32_t)(b >> 32);
         ob = (ob & 0x80000000u) ? (ob & 0x7fffffffu) : ~ob;
-        d_tl[40][1] = gtimer();
+        d_tl[40][1] = d_prev_head = gtimer();
         a.mb->argmax = idx;
         a.mb->maxlogit = __uint_as_float(ob);
         a.ctrl->counter[2] = 0;

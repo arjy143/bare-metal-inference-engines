@@ -72,6 +72,7 @@ struct EngineImpl {
     uint8_t *embd = nullptr;
     uint32_t embd_type = 0;
     size_t embd_row_bytes = 0;
+    size_t embd_copy_bytes = 0; // > 0: embd is a private copy (munmap on exit)
     // device buffers
     float *x, *xn, *qkv, *z, *ab, *kbuf, *vbuf, *rlogits, *moe_out, *d_logits, *att_part;
     ActQ8 act_x, act_wide, hq[TOPK + 1];
@@ -661,6 +662,7 @@ struct EngineImpl {
 
     // process a prompt: big chunks batched, returns argmax of the last token
     int prefill(const int *tokens, int n, float *logits) {
+        if (n >= 16 && !getenv("QE_NO_BATCH")) disarm();
         if (n < 16 || !prefill_setup() || getenv("QE_NO_BATCH")) {
             int r = -1;
             for (int i = 0; i < n; i++) r = step(tokens[i], i == n - 1 ? logits : nullptr);
@@ -707,11 +709,15 @@ struct EngineImpl {
     double prof_acc[8] = {0};
     double host_acc[4] = {0};
     long prof_n = 0;
+    unsigned long long prev_head = 0;
+    double gap_acc = 0;
+    long gap_n = 0;
     void print_prof() {
         if (!prof || !prof_n) return;
         fprintf(stderr, "per token (us): attn+router %.0f | gpu experts %.0f | wait cpu %.0f | head %.0f | gpu total %.0f | host step %.0f | cpu experts/token %.1f\n",
                 prof_acc[0] / prof_n, prof_acc[1] / prof_n, prof_acc[2] / prof_n, prof_acc[3] / prof_n, prof_acc[5] / prof_n, prof_acc[6] / prof_n, prof_acc[4] / prof_n);
         fprintf(stderr, "host (us/token): embedding %.1f | graph launch %.1f | flush %.1f\n", prof_acc[7] / prof_n, host_acc[0] / prof_n, host_acc[1] / prof_n);
+        if (gap_n) fprintf(stderr, "GPU idle between tokens (head end -> next begin): %.1f us\n", gap_acc / gap_n);
     }
     size_t dev_bytes = 0;
     std::vector<void *> dev_allocs;
@@ -1104,6 +1110,29 @@ struct EngineImpl {
         embd_type = te.type;
         embd_row_bytes = ggml_row_bytes(te.type, HID);
         embd = (uint8_t *)te.data;
+        {
+            // Token embeddings: a row read from the mapped file costs a page
+            // fault (often a disk read: the page cache is under pressure) on the
+            // critical path between tokens. Keep a private copy when RAM allows.
+            size_t avail = 0;
+            FILE *mf = fopen("/proc/meminfo", "r");
+            char line[256];
+            while (mf && fgets(line, sizeof line, mf)) {
+                unsigned long long kb;
+                if (sscanf(line, "MemAvailable: %llu kB", &kb) == 1) avail = (size_t)kb * 1024;
+            }
+            if (mf) fclose(mf);
+            if (!getenv("QE_EMB_MMAP") && avail > te.nbytes + ((size_t)1200 << 20)) {
+                void *p = mmap(nullptr, te.nbytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+                if (p != MAP_FAILED) {
+                    memcpy(p, te.data, te.nbytes);
+                    g.drop_range(te.offset, te.nbytes);
+                    embd = (uint8_t *)p;
+                    embd_copy_bytes = te.nbytes;
+                    if (o.verbose) fprintf(stderr, "token embeddings in RAM: %.2f GB\n", te.nbytes / 1e9);
+                }
+            }
+        }
         if (stage) { cudaFreeHost(stage); stage = nullptr; stage_bytes = 0; }
         if (n_dyn > 0) {
             stage_slot_bytes = 0;
@@ -1272,6 +1301,20 @@ struct EngineImpl {
     }
 
     // ------------------------------------------------------------------
+    // A pre-launched graph waits on tok_flag; before any other GPU work it is
+    // released with the skip flag (all its kernels return immediately).
+    bool armed = false;
+    bool no_arm = getenv("QE_NO_ARM") != nullptr;
+    void disarm() {
+        if (!armed) return;
+        mb->skip = 1;
+        uint32_t s = ++seq;
+        std::atomic_thread_fence(std::memory_order_seq_cst);
+        mb->tok_flag.v = s;
+        CK(cudaStreamSynchronize(stream));
+        mb->skip = 0;
+        armed = false;
+    }
     int step_raw(int token, float *logits) { return step(token, logits); }
     int step(int token, float *logits) {
         if (pos >= opt.max_ctx) { fprintf(stderr, "context full (%d)\n", opt.max_ctx); exit(1); }
@@ -1282,18 +1325,31 @@ struct EngineImpl {
         double th1 = prof ? now_s() : 0;
         mb->tok_pos = pos;
         mb->want_logits = logits != nullptr;
+        mb->skip = 0;
         uint32_t s = ++seq;
         std::atomic_thread_fence(std::memory_order_seq_cst);
-        mb->tok_flag.v = s;
-        if (kprof) enqueue();
-        else CK(cudaGraphLaunch(graph_exec, stream));
+        if (kprof) {
+            mb->tok_flag.v = s;
+            enqueue();
+        } else {
+            // The graph for this token was normally launched during the previous
+            // step and is already waiting on tok_flag; launch the one for the
+            // next token now, while this one runs (hides the launch latency).
+            if (!armed) CK(cudaGraphLaunch(graph_exec, stream));
+            mb->tok_flag.v = s;
+            if (!no_arm) {
+                CK(cudaGraphLaunch(graph_exec, stream));
+                armed = true;
+            }
+        }
         double th2 = prof ? now_s() : 0;
         cudaStreamQuery(stream); // flush the submission (WSL batches otherwise)
         if (prof) { double th3 = now_s(); prof_acc[7] += (th1 - th0) * 1e6; host_acc[0] += (th2 - th1) * 1e6; host_acc[1] += (th3 - th2) * 1e6; }
         double t0 = now_s();
         long spins = 0;
         while (mb->out_flag.v != s) {
-            if ((++spins & 0xfffff) == 0) {
+            __builtin_ia32_pause(); // this thread may share a core with a CPU expert worker
+            if ((++spins & 0xffff) == 0) {
                 cudaError_t e = cudaStreamQuery(stream);
                 if (e != cudaSuccess && e != cudaErrorNotReady) { fprintf(stderr, "CUDA error: %s\n", cudaGetErrorString(e)); exit(1); }
                 if (now_s() - t0 > 20) { fprintf(stderr, "fatal: GPU step timed out\n"); exit(1); }
@@ -1331,20 +1387,22 @@ struct EngineImpl {
             prof_acc[3] += (tl[40][1] - prev) * 1e-3;             // head
             prof_acc[5] += (tl[40][1] - tb) * 1e-3;
             prof_acc[6] += (now_s() - t0) * 1e6;
+            if (prev_head && tl[40][0] > prev_head && tl[40][0] - prev_head < 50000000ull) { gap_acc += (tl[40][0] - prev_head) * 1e-3; gap_n++; }
+            prev_head = tl[40][1];
             prof_n++;
         }
         return am;
     }
 
     std::vector<uint32_t> get_counts() {
-        cudaStreamSynchronize(stream);
+        disarm();
         std::vector<uint32_t> c((size_t)n_layer * N_EXP);
         CK(cudaMemcpy(c.data(), counts, c.size() * 4, cudaMemcpyDeviceToHost));
         return c;
     }
 
     void reset() {
-        CK(cudaStreamSynchronize(stream));
+        disarm();
         for (auto &ly : L) {
             if (!ly.full) {
                 CK(cudaMemset(ly.conv_state, 0, 2 * 3 * 8192 * 4));
@@ -1355,6 +1413,13 @@ struct EngineImpl {
     }
 
     ~EngineImpl() {
+        if (graph_exec) disarm();
+        if (prof || getenv("QE_GAP")) {
+            unsigned long long gs = 0, gn = 0;
+            cudaMemcpyFromSymbol(&gs, d_gap_sum, 8);
+            cudaMemcpyFromSymbol(&gn, d_gap_n, 8);
+            if (gn) fprintf(stderr, "GPU idle between tokens (device-measured): %.1f us\n", gs * 1e-3 / gn);
+        }
         print_prof();
         kprof_print();
         if (uploader.joinable()) {
@@ -1372,6 +1437,7 @@ struct EngineImpl {
         if (mb) cudaFreeHost(mb);
         if (host_logits) cudaFreeHost(host_logits);
         if (cpu_arena) munmap(cpu_arena, cpu_arena_bytes);
+        if (embd_copy_bytes) munmap(embd, embd_copy_bytes);
         g.close();
     }
 };
@@ -1380,7 +1446,10 @@ Engine::Engine() : d(new EngineImpl) {}
 Engine::~Engine() { delete d; }
 bool Engine::load(const EngineOptions &o) { return d->load(o); }
 void Engine::reset() { d->reset(); }
-void Engine::idle() { d->cpu.set_active(false); }
+void Engine::idle() {
+    d->disarm();
+    d->cpu.set_active(false);
+}
 int Engine::step(int token, float *logits) { return d->step(token, logits); }
 int Engine::prefill(const int *tokens, int n, float *logits) { return d->prefill(tokens, n, logits); }
 int Engine::pos() const { return d->pos; }

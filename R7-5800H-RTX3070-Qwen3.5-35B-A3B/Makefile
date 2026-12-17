@@ -38,6 +38,9 @@ bench-cpu-moe: tests/bench_cpu_moe.cpp build/quants.o build/gguf.o build/cpu_moe
 bench-scaling: tests/bench_scaling.cpp build/quants.o build/gguf.o
 	$(CXX) $(CXXFLAGS) $^ -o $@ -lpthread
 
+bench-iq3: tests/bench_iq3.cpp build/quants.o build/gguf.o
+	$(CXX) $(CXXFLAGS) $^ -o $@ -lpthread
+
 bench-gemv: tests/bench_gemv.cu build/quants.o build/gguf.o
 	$(NVCC) $(NVFLAGS) $^ -o $@
 
@@ -47,6 +50,6 @@ check: qe test-cpu-quants
 	./qe run -m $(MODEL) -p "What is the capital of France? Answer in one sentence." -n 20 -q
 
 clean:
-	rm -rf build qe test-cpu-quants bench-cpu-moe bench-scaling bench-gemv
+	rm -rf build qe test-cpu-quants bench-cpu-moe bench-scaling bench-gemv bench-iq3
 
 .PHONY: all clean check

@@ -245,6 +245,7 @@ int main(int argc, char **argv) {
             int n = gen.run(toks, a.n, &tp, &td);
             // feed the end-of-turn token so the history stays consistent
             eng.step(ik_tok_find(tok, "<|im_end|>"), nullptr);
+            eng.idle();
             fprintf(stderr, "\n[%d tok, %.2f tok/s]", n, n > 1 ? (n - 1) / td : 0.0);
         }
     } else if (a.cmd == "serve") {

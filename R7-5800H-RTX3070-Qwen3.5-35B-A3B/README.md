@@ -98,6 +98,16 @@ Prompts of 16+ tokens go through a batched path in chunks of 512 tokens:
   borrowed) dynamic-cache memory; and the low-count tail computed on the CPU, all at the same
   time.
 
+### Between tokens
+
+The decode graph for the next token is launched while the current one runs: its first kernel
+waits on a flag in mapped memory, so the GPU starts the next token a few µs after the host
+writes the token's embedding. Before any other GPU work the waiting graph is released with a
+skip flag that makes all its kernels return. The token embeddings (0.54 GB, Q8_0) are copied
+to RAM when there is room, because a row read from the mapped file can cost a page fault on
+the critical path. Together these cut the GPU's idle time between tokens from ≈220–580 µs to
+≈30–75 µs (≈+2.5% generation speed, identical output).
+
 ### WSL2 lessons (measured, each one shaped the design)
 
 * Kernel launches are batched by the driver until something flushes them, so every launch is
@@ -120,6 +130,9 @@ Prompts of 16+ tokens go through a batched path in chunks of 512 tokens:
 | Gather instructions for IQ3 grid lookups on Zen 3 | slower than scalar loads |
 | Splitting VRAM between full experts and gate/up-only experts | ≈8% modelled, not worth the extra sync |
 | Uploading every cache miss | PCIe saturation raised GPU read latency; the admission rule beat it with 3× fewer uploads |
+| IQ3_XXS CPU kernel variants (grid pairs built in 64-bit registers, sign expansion with vector ops, `vpgatherdd`, row-ahead software prefetch; `tests/bench_iq3.cpp`) | none faster than the scalar-lookup kernel; the CPU side is bound by both IQ3 decode (≈4 GB/s per core) and DRAM (≈27 GB/s) |
+| GPU computing some CPU experts straight from pinned host memory | the link is PCIe 3.0 **x8** (6.6 GB/s): one expert takes ≈220 µs over PCIe vs ≈90 µs on the CPU |
+| Finer work items in the CPU pool, 14–16 CPU threads | no gain within the noise / slower |
 
 ## Usage
 
@@ -145,7 +158,8 @@ previous conversation continues from the live state.
 
 Debug and profiling switches: `QE_PROF=1` (per-token GPU timeline), `QE_STAMP=1` (per-kernel times
 inside the graph), `QE_KPROF=1`, `QE_PF_VERBOSE=1` (prefill split per layer), `QE_NO_CACHE=1`,
-`QE_NO_BATCH=1`, `QE_TRACE=file` (routing trace).
+`QE_NO_BATCH=1`, `QE_TRACE=file` (routing trace), `QE_GAP=1` (GPU idle time between tokens),
+`QE_NO_ARM=1` (no pre-launched graph), `QE_EMB_MMAP=1` (embeddings read from the mapped file).
 
 ## Verification
 
@@ -170,7 +184,7 @@ src/gguf.cpp       GGUF parser
 src/tok_gguf.cpp   tokenizer built from the GGUF vocab/merges (tokenizer.c from the i5 engine)
 src/server.c       OpenAI-compatible server (from the i5 engine), server_glue.cpp adapts it
 src/main.cpp       CLI
-tests/             kernel tests and micro-benchmarks (make test-cpu-quants bench-cpu-moe bench-scaling bench-gemv)
+tests/             kernel tests and micro-benchmarks (make test-cpu-quants bench-cpu-moe bench-scaling bench-gemv bench-iq3)
 calib/             calibration prompts/outputs used for qwen35.prof
 ```
 
@@ -180,6 +194,9 @@ calib/             calibration prompts/outputs used for qwen35.prof
 * One conversation state; the server has no snapshot-based prefix cache.
 * The chunked prefill's attention kernel is simple (no tensor cores), so prompt speed drops for
   very long prompts (≈225 tok/s at 4k tokens).
-* RAM is tight: ≈10.7 GB for CPU experts out of 13.9 GB. With less free RAM the dynamic cache
+* RAM is tight: ≈10.7 GB for CPU experts out of 13.9 GB. WSL gets only half of the laptop's
+  ≈30 GB by default. Raising it (`memory=24GB` under `[wsl2]` in `%UserProfile%\.wslconfig`)
+  would make room for the lossless 4-bit transcoding of the IQ3 experts (≈30% faster CPU
+  experts, +33% RAM), which is implemented in `quants.cpp` but not wired into the plane layout. With less free RAM the dynamic cache
   shrinks automatically; with much less the experts would swap.
 * Speeds depend on the laptop's thermal state (±7%).

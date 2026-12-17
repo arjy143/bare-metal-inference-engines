@@ -18,7 +18,8 @@ struct Mailbox {
     MbFlag tok_flag;          // = token sequence number
     int32_t tok_pos;
     int32_t want_logits;      // head kernel also writes logits to `logits`
-    int32_t pad0[14];
+    int32_t skip;             // 1: cancel a pre-launched step (all kernels exit)
+    int32_t pad0[13];
     float emb[MB_HIDDEN];     // embedding row of the token
 
     // device -> host: routing for CPU experts of one layer

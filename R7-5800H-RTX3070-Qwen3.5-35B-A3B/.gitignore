@@ -5,3 +5,4 @@ bench-cpu-moe
 bench-scaling
 bench-gemv
 calib/*.bin
+bench-iq3
