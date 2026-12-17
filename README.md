@@ -4,6 +4,8 @@ This will contain LLM inference engines for specific devices I have. The goal is
 
 ## Ordinary Dell laptop
 
+Directory: [`i5-6300U-Qwen3.5-35B-A3B`](i5-6300U-Qwen3.5-35B-A3B/README.full.md)
+
 ### Specs
 
 Laptop with an Intel Core i5-6300U (2 cores /
@@ -39,7 +41,34 @@ In one run where the desktop had been pushed into swap, the same answer came
 out at 5.2 tok/s. This machine's memory bandwidth (24–25 GB/s) caps
 single-token generation at about 17 tok/s.
 
-## Usage
+## Gaming laptop: Ryzen 7 5800H + RTX 3070 Laptop (8 GB)
+
+Directory: [`R7-5800H-RTX3070-Qwen3.5-35B-A3B`](R7-5800H-RTX3070-Qwen3.5-35B-A3B/README.md)
+
+### Specs
+
+AMD Ryzen 7 5800H (8 cores / 16 threads), 13.9 GB RAM visible to WSL2, NVIDIA RTX 3070
+Laptop GPU with 8 GB VRAM (~7.1 GB usable under WSL2), PCIe 3.0. Model: the Unsloth
+`Qwen3.6-35B-A3B-UD-Q3_K_XL.gguf` (16.8 GB, same architecture as Qwen3.5-35B-A3B).
+
+### Description
+
+A C++/CUDA engine (`qe`) that splits every MoE layer between GPU and CPU *by expert*. It keeps
+the dense weights, the most-used experts (from a usage profile) and an LRU expert cache fed over
+PCIe on the GPU, and computes the remaining experts on 12 CPU threads, in parallel with the
+GPU's own experts. GPU and CPU hand off through mapped pinned memory (~3 µs). A token is one
+CUDA graph launch. Weights are used exactly as quantised in the GGUF.
+
+### Performance
+
+| | llama.cpp (`-ngl 99 --n-cpu-moe 24/25`) | qe |
+|---|---:|---:|
+| generation | 29–33 tok/s | **62–76 tok/s** |
+| prompt processing (≈512–600 tokens) | 216–242 tok/s | **283–295 tok/s** |
+
+Also includes an OpenAI-compatible server (`qe serve`) with tool calls and streaming.
+
+## Usage (Dell laptop engine)
 
 ```sh
 make && make check                    # build and run the test suite

@@ -1,0 +1,1084 @@
+<|im_start|>user
+Write a Python function that merges two sorted lists into one sorted list, then explain its time complexity.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+```python
+def merge_sorted_lists(list1: list, list2: list) -> list:
+    """
+    Merges two sorted lists into one sorted list.
+    
+    Args:
+        list1: A sorted list of comparable elements.
+        list2: A sorted list of comparable elements.
+    
+    Returns:
+        A new list containing all elements from list1 and list2 in sorted order.
+    """
+    merged = []
+    i, j = 0, 0
+    
+    # Traverse both lists and append the smaller element to merged
+    while i < len(list1) and j < len(list2):
+        if list1[i] <= list2[j]:
+            merged.append(list1[i])
+            i += 1
+        else:
+            merged.append(list2[j])
+            j += 1
+    
+    # Append any remaining elements from list1
+    while i < len(list1):
+        merged.append(list1[i])
+        i += 1
+    
+    # Append any remaining elements from list2
+    while j < len(list2):
+        merged.append(list2[j])
+        j += 1
+    
+    return merged
+```
+
+## Time Complexity Explanation
+
+The time<|im_end|>
+<|im_start|>user
+Explain the main causes of the First World War in a few paragraphs.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+The primary catalyst for the First World War is often summarized by the acronym **M.A.I.N.**, which stands for Militarism, Alliances, Imperialism, and Nationalism. **Militarism** fueled an intense arms race, particularly between Great Britain and Germany, leading nations to glorify military power and develop elaborate war plans that left little room for diplomatic flexibility. Simultaneously, a complex web of **Alliances** divided Europe into two armed camps: the Triple Entente (France, Russia, and Britain) and the Triple Alliance (Germany, Austria-Hungary, and Italy). These treaties meant that a localized conflict could rapidly escalate into a continental war, as countries were obligated to defend their allies.
+
+**Imperialism** and **Nationalism** further strained international relations. European powers competed fiercely for colonies and resources in Africa and Asia, creating friction and mistrust among rival nations. In Europe itself, nationalism rose to dangerous heights; Slavic peoples in the Balkans sought independence from the Austro-Hungarian Empire, while France remained eager to reclaim the lost territories of Alsace-Lorraine from Germany. This volatile mix of aggressive patriotism and imperial rivalry created a powder keg in the Balkans, a region often referred to as the "powder keg of Europe<|im_end|>
+<|im_start|>user
+Write a short story about a lighthouse keeper who discovers a message in a bottle.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+The wind howled against the stone walls of Blackwood Point, a sound Elias had come to know better than his own heartbeat. For twenty years, he had been the solitary guardian of the light, watching the waves crash against the jagged rocks below. The routine was absolute: trim the wick, polish the glass, climb the spiral stairs, and let the beam cut through the darkness.
+
+It was a Tuesday, the kind of grey, mist-laden day that seemed to swallow the horizon whole, when Elias spotted it. Tangled in the kelp near the base of the cliffs, something white bobbed rhythmically with the tide.
+
+He descended the slippery stone steps, his boots crunching on the wet shingle. As he waded into the shallow surf, the object resolved into a bottle. It was old, the glass clouded by decades of salt and sand, sealed with a thick layer of wax.
+
+Elias held it up to the dim light. There was no name, no address, only a single word etched into the wax seal: *Wait.*
+
+A chill that had nothing to do with the sea breeze ran down his spine. He retreated to the lighthouse, drying the bottle by the stove before carefully prying the seal. The paper inside<|im_end|>
+<|im_start|>user
+What are the advantages and disadvantages of a microservices architecture compared with a monolith?<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+Choosing between a **Monolithic Architecture** and a **Microservices Architecture** is one of the most critical decisions in software engineering. Neither is inherently "better"; the right choice depends on your team size, project scale, business goals, and operational maturity.
+
+Here’s a detailed comparison of the advantages and disadvantages of each.
+
+---
+
+## 🏛️ Monolithic Architecture
+
+A monolith is a single, unified codebase where all components (UI, business logic, data access) are interconnected and run as a single service.
+
+### ✅ Advantages
+1. **Simplicity in Development & Testing**
+   - Single codebase means easier navigation, debugging, and testing.
+   - No need for complex inter-service communication protocols (e.g., gRPC, REST) during development.
+2. **Easier Deployment**
+   - Deploying a single artifact (e.g., a `.jar`, `.war`, or binary) is straightforward.
+   - No need for orchestration tools like Kubernetes or service meshes.
+3. **Performance**
+   - In-process calls are faster than network calls (HTTP/gRPC).
+   - Lower latency due to no network overhead between components.
+4. **Transactional Integrity**
+   - ACID transactions are<|im_end|>
+<|im_start|>user
+A train travels 120 km in 1.5 hours and then 80 km in 1 hour. What is its average speed over the whole trip? Show your reasoning.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+To find the average speed of the train over the whole trip, we must use the definition of average speed, which is the **total distance traveled** divided by the **total time taken**.
+
+$$ \text{Average Speed} = \frac{\text{Total Distance}}{\text{Total Time}} $$
+
+### Step 1: Calculate the Total Distance
+The train travels in two segments:
+1.  First segment: $120 \text{ km}$
+2.  Second segment: $80 \text{ km}$
+
+$$ \text{Total Distance} = 120 \text{ km} + 80 \text{ km} = 200 \text{ km} $$
+
+### Step 2: Calculate the Total Time
+The train travels for two durations:
+1.  First segment: $1.5 \text{ hours}$
+2.  Second segment: $1 \text{ hour}$
+
+$$ \text{Total Time} = 1.5 \text{ hours} + 1 \text{ hour} = 2.5 \text{ hours} $$
+
+### Step 3: Calculate the Average Speed
+Now, divide the total distance by the total time:
+
+$$ \text<|im_end|>
+<|im_start|>user
+Write a bash script that finds the ten largest files under a directory and prints their sizes in human-readable form.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+```bash
+#!/bin/bash
+
+# Find the ten largest files under the specified directory (or current directory if not provided)
+# and print their sizes in human-readable form.
+
+# Default to current directory if no argument is provided
+DIR="${1:-.}"
+
+# Check if the directory exists
+if [ ! -d "$DIR" ]; then
+    echo "Error: Directory '$DIR' does not exist." >&2
+    exit 1
+fi
+
+# Find all regular files, get their sizes in bytes, sort numerically in descending order,
+# take the top 10, and format the sizes in human-readable form using du.
+find "$DIR" -type f -printf '%s %p\n' 2>/dev/null | sort -rn | head -n 10 | while read -r size filepath; do
+    # Use du to get human-readable size for the file
+    du -h "$filepath" 2>/dev/null | cut -f1
+    # Print the filepath as well for context
+    echo "$filepath"
+done
+```<|im_end|>
+<|im_start|>user
+Summarise the plot of Romeo and Juliet and discuss its main themes.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+**Romeo and Juliet**, William Shakespeare’s most famous tragedy, is a story of young love set against a backdrop of ancient family feuds. Below is a summary of the plot followed by an analysis of its main themes.
+
+### **Plot Summary**
+
+**Setting:** Verona, Italy.
+
+**1. The Feud and the Meeting**
+The play opens with a street brawl between the servants of two noble families, the **Montagues** and the **Capulets**, who have a long-standing feud. Romeo Montague is melancholic because he is in love with Rosaline, who has sworn off love. His cousin Benvolio and friend Mercutio convince him to attend a masquerade ball at the Capulet house to forget Rosaline.
+
+At the ball, Romeo sees Juliet Capulet and falls instantly in love. Juliet reciprocates. When they discover each other’s identities, they are shocked but determined. They share a sonnet and kiss, unaware that their love is forbidden.
+
+**2. The Balcony Scene and Secret Marriage**
+That night, Romeo sneaks into the Capulet orchard. Juliet appears on her balcony, declaring her love for him despite his name. Romeo reveals himself, and they agree to marry.
+
+The next<|im_end|>
+<|im_start|>user
+Give me a recipe for a vegetarian lasagne, with a shopping list.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+Here is a delicious, hearty, and classic **Vegetarian Lasagne** recipe. This version uses a rich tomato-based sauce loaded with roasted vegetables and a creamy béchamel (white sauce) or ricotta mixture for a traditional texture.
+
+### 🛒 Shopping List
+
+**Produce:**
+*   2 medium zucchini (courgettes)
+*   1 large eggplant (aubergine)
+*   2 red bell peppers
+*   1 large yellow onion
+*   4–5 cloves of garlic
+*   1 bunch fresh basil (or 1 tsp dried basil)
+*   1 bunch fresh parsley (optional, for garnish)
+*   1 lemon (optional, for zest)
+
+**Pantry:**
+*   12–15 lasagne sheets (no-boil or regular, depending on brand instructions)
+*   1 jar (700g/24oz) high-quality tomato passata or crushed tomatoes
+*   1 can (400g/14oz) diced tomatoes
+*   2 tbsp olive oil
+*   1 tbsp tomato paste
+*   1 tsp dried oregano
+*   1 tsp dried th<|im_end|>
+<|im_start|>user
+Explain how public-key cryptography works, using an analogy a teenager would understand.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+Imagine you and your friend Alex want to send each other secret notes in class, but you’re worried the teacher (or a nosy classmate) might peek at them.
+
+Here’s how **Public-Key Cryptography** (also called Asymmetric Cryptography) works, using the **"Magic Padlock" Analogy**.
+
+### 🎒 The Setup
+
+1. **You have a padlock and a key.**
+2. **The padlock is your *Public Key*.**  
+   → You can give copies of this padlock to anyone (Alex, your crush, your group chat). It’s "public" because everyone can see it.
+3. **The key that opens the padlock is your *Private Key*.**  
+   → You keep this hidden under your mattress. Only you have it. It’s "private" because if someone else gets it, they can read your secrets.
+
+---
+
+### 📩 How You Send a Secret Note to Alex
+
+1. **Alex gives you their padlock (Public Key).**  
+   → Maybe they left it on their desk, or emailed it to you. You don’t need to keep it secret.
+2. **You put your note in a small box and lock it with *their* pad<|im_end|>
+<|im_start|>user
+Write a SQL query that returns the top 5 customers by total order value in the last 30 days, and explain each clause.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+# SQL Query: Top 5 Customers by Total Order Value (Last 30 Days)
+
+## SQL Query
+
+```sql
+SELECT 
+    c.customer_id,
+    c.first_name,
+    c.last_name,
+    SUM(o.order_value) AS total_order_value
+FROM 
+    customers c
+JOIN 
+    orders o ON c.customer_id = o.customer_id
+WHERE 
+    o.order_date >= CURRENT_DATE - INTERVAL '30' DAY
+GROUP BY 
+    c.customer_id, c.first_name, c.last_name
+ORDER BY 
+    total_order_value DESC
+LIMIT 5;
+```
+
+---
+
+## Clause-by-Clause Explanation
+
+### 1. `SELECT` Clause
+```sql
+SELECT c.customer_id, c.first_name, c.last_name, SUM(o.order_value) AS total_order_value
+```
+- **Purpose**: Defines the columns to be returned in the result set.
+- **`c.customer_id`**: Identifies each customer uniquely.
+- **`c.first_name`, `c.last_name`**: Provides readable customer names.
+- **`SUM(o.order_value)`**: Aggregates (sums) all order values for each customer.
+- **`AS total_order_value`**: Assigns an alias to<|im_end|>
+<|im_start|>user
+Translate into French and German: "The meeting has been moved to Thursday afternoon because the manager is travelling."<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+French: « La réunion a été déplacée à jeudi après-midi parce que le directeur est en voyage. »
+
+German: « Das Meeting wurde auf Donnerstag Nachmittag verschoben, weil der Manager auf Geschäftsreise ist. »<|im_end|>
+<|im_start|>user
+Write a C++ class for a thread-safe bounded queue using a mutex and condition variables.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+```cpp
+#include <queue>
+#include <mutex>
+#include <condition_variable>
+#include <stdexcept>
+
+template <typename T>
+class BoundedQueue {
+public:
+    explicit BoundedQueue(size_t capacity)
+        : capacity_(capacity) {}
+
+    // Enqueue an item, blocking if the queue is full
+    void enqueue(const T& item) {
+        std::unique_lock<std::mutex> lock(mutex_);
+        condition_not_full_.wait(lock, [this]() {
+            return queue_.size() < capacity_;
+        });
+        queue_.push(item);
+        condition_not_empty_.notify_one();
+    }
+
+    // Enqueue an item with move semantics
+    void enqueue(T&& item) {
+        std::unique_lock<std::mutex> lock(mutex_);
+        condition_not_full_.wait(lock, [this]() {
+            return queue_.size() < capacity_;
+        });
+        queue_.push(std::move(item));
+        condition_not_empty_.notify_one();
+    }
+
+    // Dequeue an item, blocking if the queue is empty
+    T dequeue() {
+        std::unique_lock<std::mutex> lock(mutex_);
+        condition_not_empty_.<|im_end|>
+<|im_start|>user
+What is the difference between a virus and a bacterium? How do antibiotics work?<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+Based on your request, here is a detailed breakdown of the differences between viruses and bacteria, followed by an explanation of the mechanism of antibiotics.
+
+### Part 1: Differences Between a Virus and a Bacterium
+
+While both are microscopic pathogens that can cause disease, they are fundamentally different in structure, size, and biological nature.
+
+| Feature | Bacteria | Virus |
+| :--- | :--- | :--- |
+| **Classification** | Living organisms (Prokaryotes). They are single-celled. | Non-living. They are considered "obligate intracellular parasites" (not truly alive outside a host). |
+| **Size** | Larger (measured in **micrometers**). Usually 1–10 µm. | Much smaller (measured in **nanometers**). Usually 20–300 nm. |
+| **Structure** | Complex cells with a cell wall, cell membrane, cytoplasm, and genetic material (DNA/RNA). | Simple structure: Genetic material (DNA or RNA) wrapped in a protein coat (capsid), sometimes with a lipid envelope. |
+| **Reproduction** | **Independent**. They reproduce via binary fission (splitting in two) on their own<|im_end|>
+<|im_start|>user
+Draft a polite email to a landlord asking for a broken heater to be repaired.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+Subject: Maintenance Request: Heater Repair at [Your Address]
+
+Dear [Landlord's Name],
+
+I hope this email finds you well.
+
+I am writing to report an issue with the heater in my apartment at [Your Address]. Unfortunately, it appears to have stopped working, and the indoor temperature has dropped significantly.
+
+Given the current weather conditions, I would appreciate it if you could arrange for a repair as soon as possible to ensure the apartment remains comfortable and safe. Please let me know if you need any further information from my end or if you would like to schedule a time to inspect the unit.
+
+Thank you for your prompt attention to this matter.
+
+Best regards,
+
+[Your Name]
+[Your Phone Number]<|im_end|>
+<|im_start|>user
+Explain gradient descent and backpropagation for training neural networks, with the key equations.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+# Gradient Descent and Backpropagation in Neural Networks
+
+## 1. Overview
+
+Training a neural network involves **minimizing a loss function** by adjusting weights and biases. This is done through two complementary mechanisms:
+
+- **Gradient Descent**: The optimization algorithm that updates parameters.
+- **Backpropagation**: The algorithm that computes the gradients of the loss with respect to each parameter.
+
+---
+
+## 2. Forward Pass
+
+Consider a simple feedforward neural network with one hidden layer.
+
+### Notation
+- Input: $ \mathbf{x} \in \mathbb{R}^{n} $
+- Weights: $ \mathbf{W}^{(1)} \in \mathbb{R}^{h \times n} $, $ \mathbf{W}^{(2)} \in \mathbb{R}^{m \times h} $
+- Biases: $ \mathbf{b}^{(1)} \in \mathbb{R}^{h} $, $ \mathbf{b}^{(2)} \in \mathbb{R}^{m} $
+- Activation function: $ \sigma(\cdot) $ (e.g., ReLU, sigmoid,<|im_end|>
+<|im_start|>user
+Please review this file.
+
+#include "llama-sampler.h"
+
+#include "llama-impl.h"
+#include "llama-vocab.h"
+#include "llama-grammar.h"
+
+#include "ggml-cpp.h"
+
+#include <array>
+#include <algorithm>
+#include <cassert>
+#include <cfloat>
+#include <chrono>
+#include <cmath>
+#include <cstdlib>
+#include <cstring>
+#include <ctime>
+#include <numeric>
+#include <random>
+#include <unordered_map>
+#include <stdexcept>
+
+// the ring buffer works similarly to std::deque, but with a fixed capacity
+template<typename T>
+struct ring_buffer {
+    ring_buffer(size_t cap) : capacity(cap), data(cap) {}
+
+    T & front() {
+        if (sz == 0) {
+            throw std::runtime_error("ring buffer is empty");
+        }
+        return data[first];
+    }
+
+    const T & front() const {
+        if (sz == 0) {
+            throw std::runtime_error("ring buffer is empty");
+        }
+        return data[first];
+    }
+
+    T & back() {
+        if (sz == 0) {
+            throw std::runtime_error("ring buffer is empty");
+        }
+        return data[pos];
+    }
+
+    const T & back() const {
+        if (sz == 0) {
+            throw std::runtime_error("ring buffer is empty");
+        }
+        return data[pos];
+    }
+
+    void push_back(const T & value) {
+        if (capacity == 0) {
+            throw std::runtime_error("ring buffer: capacity is zero");
+        }
+
+        if (sz == capacity) {
+            // advance the start when buffer is full
+            first = (first + 1) % capacity;
+        } else {
+            sz++;
+        }
+        data[pos] = value;
+        pos = (pos + 1) % capacity;
+    }
+
+    T pop_front() {
+        if (sz == 0) {
+            throw std::runtime_error("ring buffer is empty");
+        }
+        T value = data[first];
+        first = (first + 1) % capacity;
+        sz--;
+        return value;
+    }
+
+    //T & operator[](size_t i) {
+    //    if (i >= sz) {
+    //        throw std::runtime_error("ring buffer: index out of bounds");
+    //    }
+    //    return data[(first + i) % capacity];
+    //}
+
+    //const T & at(size_t i) const {
+    //    if (i >= sz) {
+    //        throw std::runtime_error("ring buffer: index out of bounds");
+    //    }
+    //    return data[(first + i) % capacity];
+    //}
+
+    const T & rat(size_t i) const {
+        if (i >= sz) {
+            throw std::runtime_error("ring buffer: index out of bounds");
+        }
+        return data[(first + sz - i - 1) % capacity];
+    }
+
+    std::vector<T> to_vector() const {
+        std::vector<T> result;
+        result.reserve(sz);
+        for (size_t i = 0; i < sz; i++) {
+            result.push_back(data[(first + i) % capacity]);
+        }
+        return result;
+    }
+
+    void clear() {
+        // here only reset the status of the buffer
+        sz = 0;
+        first = 0;
+        pos = 0;
+    }
+
+    bool empty() const {
+        return sz == 0;
+    }
+
+    size_t size() const {
+        return sz;
+    }
+
+    size_t capacity = 0;
+    size_t sz = 0;
+    size_t first = 0;
+    size_t pos = 0;
+
+    std::vector<T> data;
+};
+
+// writes result in res, does not mutate cur
+static void llama_token_data_array_partial_sort(const llama_token_data_array & cur, int npartial, std::vector<llama_token_data> & res) {
+    static const auto comp = [](const llama_token_data & a, const llama_token_data & b) {
+        return a.logit > b.logit;
+    };
+
+    constexpr int   nbuckets     = 128;
+    constexpr float bucket_low   = -10.0f;
+    constexpr float bucket_high  =  10.0f;
+    constexpr float bucket_scale = nbuckets/(bucket_high - bucket_low);
+    constexpr float bucket_inter = -bucket_low * bucket_scale;
+
+    std::vector<int> bucket_idx;
+    std::vector<int> histo(nbuckets, 0);
+
+    std::vector<llama_token_data*> bucket_ptrs;
+
+    bucket_idx.reserve(cur.size);
+
+    for (int i = 0; i < (int)cur.size; ++i) {
+        const float val = cur.data[i].logit;
+        int ib = int(bucket_scale * val + bucket_inter); //nbuckets * (val - bucket_low) / (bucket_high - bucket_low);
+        ib = std::max(0, std::min(nbuckets - 1, ib));
+        bucket_idx.push_back(ib);
+        ++histo[ib];
+    }
+    int nhave = 0;
+    int ib = nbuckets - 1;
+    for ( ; ib >= 0; --ib) {
+        nhave += histo[ib];
+        if (nhave >= npartial) {
+            break;
+        }
+    }
+    res.resize(nhave);
+    auto * ptr = res.data();
+    bucket_ptrs.reserve(nbuckets - ib);
+    for (int j = nbuckets - 1; j >= ib; --j) {
+        bucket_ptrs.push_back(ptr);
+        ptr += histo[j];
+    }
+    for (int i = 0; i < (int)cur.size; ++i) {
+        int j = bucket_idx[i];
+        if (j >= ib) {
+            *bucket_ptrs[nbuckets - 1 - j]++ = cur.data[i];
+        }
+    }
+
+    ptr = res.data();
+    int ndone = 0;
+    for (int j = nbuckets - 1; j > ib; --j) {
+        std::sort(ptr, ptr + histo[j], comp);
+        ptr += histo[j];
+        ndone += histo[j];
+    }
+    std::partial_sort(ptr, ptr + npartial - ndone, ptr + histo[ib], comp);
+}
+
+// reduces the size of cur_p to npartial, keeping only the top npartial elements
+static void llama_token_data_array_partial_sort_inplace(llama_token_data_array * cur_p, int npartial) {
+    static const auto comp = [](const llama_token_data & a, const llama_token_data & b) {
+        return a.logit > b.logit;
+    };
+
+    if (npartial <= 128) {
+        std::partial_sort(cur_p->data, cur_p->data + npartial, cur_p->data + cur_p->size, comp);
+
+        cur_p->size = npartial;
+        cur_p->sorted = true;
+
+        return;
+    }
+
+    std::vector<llama_token_data> tmp;
+
+    llama_token_data_array_partial_sort(*cur_p, npartial, tmp);
+
+    std::copy(tmp.data(), tmp.data() + npartial, cur_p->data);
+
+    cur_p->size = npartial;
+    cur_p->sorted = true;
+}
+
+static int llama_sample_dist(llama_token_data_array * cur_p, std::mt19937 & rng) {
+    // iterator for the probabilities
+#ifdef __GNUC__
+    #pragma GCC diagnostic push
+    #pragma GCC diagnostic ignored "-Wunused-local-typedefs"
+#endif
+
+    struct probs_iterator {
+        typedef std::input_iterator_tag iterator_category;
+        typedef float value_type;
+        typedef float * pointer;
+        typedef float & reference;
+        typedef ptrdiff_t difference_type;
+
+        const llama_token_data * data;
+
+        bool operator==(const probs_iterator & other) const { return data == other.data; }
+        bool operator!=(const probs_iterator & other) const { return data != other.data; }
+        const float & operator*() const { return data->p; }
+        probs_iterator & operator++() { ++data; return *this; }
+        probs_iterator operator++(int) { probs_iterator tmp = *this; ++data; return tmp; }
+    };
+
+#ifdef __GNUC__
+    #pragma GCC diagnostic pop
+#endif
+
+    std::discrete_distribution<int> dist(probs_iterator{cur_p->data}, probs_iterator{cur_p->data + cur_p->size});
+
+    return dist(rng);
+}
+
+/*
+static void llama_log_softmax(float * array, size_t size) {
+    float max_l = *std::max_element(array, array + size);
+    float sum = 0.f;
+    for (size_t i = 0; i < size; ++i) {
+        float p = expf(array[i] - max_l);
+        sum += p;
+        array[i] = p;
+    }
+
+    for (size_t i = 0; i < size; ++i) {
+        array[i] = logf(array[i] / sum);
+    }
+}
+*/
+
+static void llama_sampler_temp_impl(llama_token_data_array * cur_p, float temp) {
+    if (temp <= 0.0f) {
+        // find the token with the highest logit and set the rest to -inf
+        size_t max_i = 0;
+        float  max_l = cur_p->data[0].logit;
+
+        for (size_t i = 1; i < cur_p->size; ++i) {
+            if (cur_p->data[i    ].logit > max_l) {
+                cur_p->data[max_i].logit = -INFINITY;
+                max_i = i;
+                max_l = cur_p->data[i].logit;
+            } else {
+                cur_p->data[i].logit = -INFINITY;
+            }
+        }
+
+        return;
+    }
+
+    for (size_t i = 0; i < cur_p->size; ++i) {
+        cur_p->data[i].logit /= temp;
+    }
+}
+
+static void llama_sampler_softmax_impl(llama_token_data_array * cur_p, bool do_sort) {
+    GGML_ASSERT(cur_p->size > 0);
+
+    // Sort the logits in descending order if requested
+    if (do_sort && !cur_p->sorted) {
+        llama_token_data_array_partial_sort_inplace(cur_p, cur_p->size);
+    }
+
+    float max_l = cur_p->data[0].logit;
+    if (!cur_p->sorted) {
+        for (size_t i = 1; i < cur_p->size; ++i) {
+            max_l = std::max(max_l, cur_p->data[i].logit);
+        }
+    }
+
+    float cum_sum = 0.0f;
+
+    for (size_t i = 0; i < cur_p->size; ++i) {
+        float p = expf(cur_p->data[i].logit - max_l);
+        cur_p->data[i].p = p;
+        cum_sum += p;
+    }
+
+    for (size_t i = 0; i < cur_p->size; ++i) {
+        cur_p->data[i].p /= cum_sum;
+    }
+}
+
+static void llama_sampler_top_k_impl(llama_token_data_array * cur_p, int32_t k) {
+    // if (k >= (int32_t)cur_p->size) {
+    //     return;
+    // }
+
+    if (k <= 0) {
+        return;
+    }
+
+    k = std::min(k, (int) cur_p->size);
+
+    // Sort scores in descending order
+    if (!cur_p->sorted) {
+        llama_token_data_array_partial_sort_inplace(cur_p, k);
+    }
+
+    cur_p->size = k;
+}
+
+static uint32_t get_rng_seed(uint32_t seed)<|im_end|>
+<|im_start|>user
+Please review this file.
+
+#!/usr/bin/env python3
+"""Pure-Python (float64) reference forward pass of Qwen3.5-MoE, transcribed
+from transformers' modeling_qwen3_5_moe.py (and vLLM's qwen3_5_mtp.py for the
+MTP head). Stdlib only; intended for tiny test models.
+
+usage: ref_forward.py MODEL_DIR tok0,tok1,...  > ref.json
+Output: {"logits": [[V floats] per position], "mtp": [[V floats] for pairs p=0..n-2]}
+"""
+import json
+import math
+import os
+import struct
+import sys
+
+
+def load_safetensors(path):
+    with open(path, "rb") as f:
+        n = struct.unpack("<Q", f.read(8))[0]
+        hdr = json.loads(f.read(n))
+        data = f.read()
+    out = {}
+    for name, info in hdr.items():
+        if name == "__metadata__":
+            continue
+        a, b = info["data_offsets"]
+        raw = data[a:b]
+        if info["dtype"] == "F32":
+            vals = list(struct.unpack("<%df" % (len(raw) // 4), raw))
+        elif info["dtype"] == "BF16":
+            hs = struct.unpack("<%dH" % (len(raw) // 2), raw)
+            vals = [struct.unpack("<f", struct.pack("<I", h << 16))[0] for h in hs]
+        else:
+            raise ValueError(info["dtype"])
+        out[name] = (info["shape"], vals)
+    return out
+
+
+class W:
+    def __init__(self, tensors):
+        self.t = tensors
+
+    def mat(self, name):
+        shape, vals = self.t[name]
+        cols = shape[-1]
+        rows = len(vals) // cols
+        return [vals[r * cols:(r + 1) * cols] for r in range(rows)]
+
+    def vec(self, name):
+        return self.t[name][1]
+
+
+def matvec(m, x):
+    return [sum(a * b for a, b in zip(row, x)) for row in m]
+
+
+def rmsnorm(x, w, eps, plus1=True):
+    ms = sum(v * v for v in x) / len(x)
+    r = 1.0 / math.sqrt(ms + eps)
+    return [v * r * ((1.0 + wi) if plus1 else wi) for v, wi in zip(x, w)]
+
+
+def silu(x):
+    return x / (1.0 + math.exp(-x))
+
+
+def sigmoid(x):
+    return 1.0 / (1.0 + math.exp(-x))
+
+
+def softplus(x):
+    return x if x > 20 else math.log1p(math.exp(x))
+
+
+def l2norm(x, eps=1e-6):
+    r = 1.0 / math.sqrt(sum(v * v for v in x) + eps)
+    return [v * r for v in x]
+
+
+class Model:
+    def __init__(self, d):
+        cfg = json.load(open(os.path.join(d, "config.json")))
+        self.c = cfg.get("text_config", cfg)
+        self.w = W(load_safetensors(os.path.join(d, "model.safetensors")))
+        c = self.c
+        self.H = c["hidden_size"]
+        self.eps = c["rms_norm_eps"]
+        rp = c["rope_parameters"]
+        self.theta = rp["rope_theta"]
+        self.rope_dim = int(c["head_dim"] * rp.get("partial_rotary_factor", 1.0))
+        self.cache = {}
+
+    # ---------------- gated delta net ----------------
+    def deltanet(self, pfx, h, st):
+        c, w = self.c, self.w
+        nk, nv, dk, dv = (c["linear_num_key_heads"], c["linear_num_value_heads"], c["linear_key_head_dim"],
+                          c["linear_value_head_dim"])
+        K = c["linear_conv_kernel_dim"]
+        kd = nk * dk
+        qkv = matvec(w.mat(pfx + ".in_proj_qkv.weight"), h)
+        z = matvec(w.mat(pfx + ".in_proj_z.weight"), h)
+        b = matvec(w.mat(pfx + ".in_proj_b.weight"), h)
+        a = matvec(w.mat(pfx + ".in_proj_a.weight"), h)
+        hist = st.setdefault("conv", [])
+        hist.append(qkv)
+        convw = w.mat(pfx + ".conv1d.weight")  # [C][K] (shape C,1,K)
+        conv = []
+        T = len(hist)
+        for ch in range(len(qkv)):
+            s = 0.0
+            for k in range(K):
+                t = T - K + k
+                if t >= 0:
+                    s += convw[ch][k] * hist[t][ch]
+            conv.append(silu(s))
+        q = conv[:kd]
+        kk = conv[kd:2 * kd]
+        v = conv[2 * kd:]
+        A_log = w.vec(pfx + ".A_log")
+        dt_bias = w.vec(pfx + ".dt_bias")
+        normw = w.vec(pfx + ".norm.weight")
+        S = st.setdefault("S", [[[0.0] * dv for _ in range(dk)] for _ in range(nv)])
+        out = []
+        ratio = nv // nk
+        for hh in range(nv):
+            kh = hh // ratio
+            qh = [x / math.sqrt(dk) for x in l2norm(q[kh * dk:(kh + 1) * dk])]
+            khv = l2norm(kk[kh * dk:(kh + 1) * dk])
+            vh = v[hh * dv:(hh + 1) * dv]
+            beta = sigmoid(b[hh])
+            g = -math.exp(A_log[hh]) * softplus(a[hh] + dt_bias[hh])
+            eg = math.exp(g)
+            Sh = S[hh]
+            for i in range(dk):
+                for j in range(dv):
+                    Sh[i][j] *= eg
+            kv_mem = [sum(Sh[i][j] * khv[i] for i in range(dk)) for j in range(dv)]
+            delta = [(vh[j] - kv_mem[j]) * beta for j in range(dv)]
+            for i in range(dk):
+                for j in range(dv):
+                    Sh[i][j] += khv[i] * delta[j]
+            o = [sum(Sh[i][j] * qh[i] for i in range(dk)) for j in range(dv)]
+            o = rmsnorm(o, normw, self.eps, plus1=False)
+            zh = z[hh * dv:(hh + 1) * dv]
+            out += [o[j] * silu(zh[j]) for j in range(dv)]
+        return matvec(w.mat(pfx + ".out_proj.weight"), out)
+
+    # ---------------- gated attention ----------------
+    def rope(self, x, pos):
+        d = self.rope_dim
+        half = d // 2
+        y = list(x)
+        for i in range(half):
+            f = pos * (self.theta ** (-2.0 * i / d))
+            cs, sn = math.cos(f), math.sin(f)
+            a, b = x[i], x[i + half]
+            y[i] = a * cs - b * sn
+            y[i + half] = b * cs + a * sn
+        return y
+
+    def attention(self, pfx, h, st, pos):
+        c, w = self.c, self.w
+        nh, nkv, hd = c["num_attention_heads"], c["num_key_value_heads"], c["head_dim"]
+        qg = matvec(w.mat(pfx + ".q_proj.weight"), h)
+        kf = matvec(w.mat(pfx + ".k_proj.weight"), h)
+        vf = matvec(w.mat(pfx + ".v_proj.weight"), h)
+        qn, kn = w.vec(pfx + ".q_norm.weight"), w.vec(pfx + ".k_norm.weight")
+        keys = st.setdefault("k", [])
+        vals = st.setdefault("v", [])
+        ks, vs = [], []
+        for g in range(nkv):
+            ks.append(self.rope(rmsnorm(kf[g * hd:(g + 1) * hd], kn, self.eps), pos))
+            vs.append(vf[g * hd:(g + 1) * hd])
+        keys.append(ks)
+        vals.append(vs)
+        out = []
+        for hh in range(nh):
+            q = self.rope(rmsnorm(qg[hh * 2 * hd: hh * 2 * hd + hd], qn, self.eps), pos)
+            gate = qg[hh * 2 * hd + hd:(hh + 1) * 2 * hd]
+            g = hh // (nh // nkv)
+            sc = [sum(a * b for a, b in zip(q, keys[t][g])) / math.sqrt(hd) for t in range(len(keys))]
+            mx = max(sc)
+            e = [math.exp(s - mx) for s in sc]
+            tot = sum(e)
+            o = [sum(e[t] * vals[t][g][d] for t in range(len(keys))) / tot for d in range(hd)]
+            out += [o[d] * sigmoid(gate[d]) for d in range(hd)]
+        return matvec(w.mat(pfx + ".o_proj.weight"), out)
+
+    # ---------------- MoE ----------------
+    def moe(self, pfx, h):
+        c, w = self.c, self.w
+        E, K, I = c["num_experts"], c["num_experts_per_tok"], c["moe_intermediate_size"]
+        logits = matvec(w.mat(pfx + ".gate.weight"), h)
+        mx = max(logits)
+        p = [math.exp(l - mx) for l in logits]
+        s = sum(<|im_end|>
+<|im_start|>user
+Please review this file.
+
+# IK — a from-scratch CPU inference engine for Qwen3.5-35B-A3B
+
+IK is a self-contained C11 + AVX2 inference engine written specifically for this
+laptop (Intel Core i5-6300U, 2 cores / 4 threads, 16 GB DDR4, no discrete GPU)
+and for **Qwen3.5-35B-A3B** (hybrid Gated-DeltaNet / gated-attention MoE,
+35 B total / 3 B active parameters, with a multi-token-prediction head).
+It has no dependencies beyond libc, libm and pthreads: no llama.cpp, ggml,
+ollama, vLLM, BLAS or Python at runtime.
+
+```
+src/quant.[ch]      weight formats, quantisers, AVX2 integer kernels
+src/kernels_x86.S   hand-scheduled assembly for the 2-row single-token Q4/Q2 kernels
+src/model.[ch]      model file loading (mmap), forward pass, KV/recurrent state, MTP
+src/threadpool.*    preemption-tolerant spinning fork/join pool
+src/engine.[ch]     prefill / decode loop, adaptive MTP self-speculative decoding
+src/tokenizer.[ch]  byte-level BPE (Qwen3.5 pre-tokenizer re-implemented by hand)
+src/sampler.[ch]    greedy / temperature / top-k / top-p / min-p, speculative sampling
+src/server.c        `ik serve`: OpenAI-compatible HTTP API, chat template, tool-call parsing
+src/main.c          `ik` CLI: run, chat, serve, bench, info, tokenize, ppl
+tools/convert.c     `ik-convert`: HF safetensors (BF16) -> .ikm, quantising on the fly
+tools/*.py          tokenizer export, Unicode table generation (stdlib only)
+tests/              kernel tests, pure-Python reference model, end-to-end checks
+```
+
+## Results on this laptop
+
+### With the real Qwen3.5-35B-A3B weights
+
+| check | result |
+|---|---|
+| conversion (`ik-convert`, default preset) | 36 min, 10.9 GB file |
+| perplexity on `tests/ppl_sample.txt` (374 tokens) | **2.93**, next-token top-1 accuracy 70.1% |
+| greedy answers / thinking-mode answers | correct and coherent (e.g. "The capital of France is Paris.", working palindrome / merge-sorted-lists code with complexity analysis) |
+| speculative vs plain greedy output | byte-identical (K = 1 and 2), and identical across repeated runs |
+| MTP draft acceptance (thinking mode, sampling) | 77–89% across runs (82% on the 200-token answer below, 85% on the 600-token one) |
+| decode, 200-token answer, default settings (MTP speculation) | **13.5–14.4 tok/s** (3 runs) |
+| decode, 200-token answer, plain (`--spec 0`) | 12.6–12.8 tok/s (3 runs) |
+| decode, 600-token answer, default settings (~44 s) | **13.5 tok/s** (2 runs) |
+| decode, same 200-token answer, low free RAM (6 GB in swap) | 5.2 tok/s (1 run) |
+| prompt processing (28-token prompt) | ≈29 tok/s |
+
+Speeds measured on 2026-12-12 with the default preset, thinking mode on, default
+sampling (temperature 0.6, top-k 20, top-p 0.95), `--seed 7`, and the prompt
+"Write a Python function that checks whether a string is a palindrome, then
+explain its complexity." The 5.2 tok/s run used the same binary and produced
+the same text as the fast runs (identical draft count and acceptance), and an
+external stopwatch on the output agreed with the engine's timer. It ran after
+repeated model loads had pushed desktop applications into swap; the 10.9 GB file
+does not fit in RAM next to the desktop, so part of it is most likely re-read
+from disk on every token in that state (not confirmed with disk counters).
+Free RAM is therefore the largest single factor in the speed you will see.
+Earlier measurements on this laptop gave ≈9–9.5 tok/s plain on short replies
+and 6.6 tok/s plain / 7.1 tok/s with speculation once the 15 W limit had
+brought the clock down to ~1.9 GHz.
+
+The real model runs at the same per-token speed as the synthetic one below when
+both are measured in the same machine state (170 vs 168 ms/token sustained,
+106 vs 105 ms/token at turbo clocks). The model file is mapped with
+`MAP_POPULATE`, so the first start after boot reads it from disk (~20 s) and
+generation then runs at full speed from the first token.
+
+### Synthetic full-shape model
+
+The real checkpoint was deliberately not downloaded, so speed is measured on a
+**synthetic model with the exact Qwen3.5-35B-A3B shapes** (40 layers, hidden
+2048, 248 320 vocab, DeltaNet/attention/MTP dimensions, 8-of-N experts of size
+512) and random weights, quantised with the default preset. Only the number of
+experts per layer is reduced (32 instead of 256) so the file fits in RAM next to
+the desktop; per-token work and bytes moved are identical, because each token
+still runs 8 experts per layer. (`./ik-convert --synthetic models/synth32.ikm --experts 32`
+re-creates it; `./ik bench -m models/synth32.ikm -v` reproduces the numbers.)
+
+| measurement (4 threads, desktop session running) | result |
+|---|---|
+| single-token decode, first ~30 s (25 W turbo budget) | **79–80 ms/token = 12.5 tok/s** |
+| single-token decode, sustained (15 W package limit)   | ≈110 ms/token = 9 tok/s (up to ~120 ms while the desktop is busy) |
+| prompt processing (batches of 64)                     | ≈27 tok/s |
+| 2-token MTP verify pass vs plain step                 | 125 ms vs 80 ms (1.55×) |
+| `--vocab-limit 65536` (lossy)                          | output head 18 → 5 ms/token, ≈10% faster overall |
+
+Per-token time at burst clocks (`ik bench -v`): DeltaNet/attention input
+projections 24.0 ms, output projections 10.1 ms, DeltaNet recurrence 7.6 ms,
+attention 1.1 ms, expert gate/up 14.2 ms, expert down 9.3 ms, output head
+12.2 ms, everything else ≈1 ms. The dense projections and the output head run at
+18–21 GB/s, i.e. 75–85% of the read bandwidth this machine can deliver
+(24–25 GB/s with 4 threads and ≈22 GB/s with 2, measured on 2026-12-12 with an
+AVX2 streaming-read loop over 1 GiB; an earlier measurement gave ≈20 GB/s), and
+the whole token moves ≈1.46 GB in 80 ms (≈18 GB/s). On 2026-12-12 the same
+benchmark measured 84–88 ms/token (11.5–11.9 tok/s) with the desktop running.
+
+### How far that is from 20 tok/s, and why
+
+* **Bandwidth roofline.** Exact decoding of one token has to read ≈1.3 GB of
+  quantised weights plus 120 MB of DeltaNet state. At the measured 24–25 GB/s
+  that is ≥57–60 ms, i.e. **≈17 tok/s is the ceiling for single-token decoding**
+  at these bit widths; IK's 80–88 ms/token is ≈70% of it (the earlier estimate
+  of ≈91% assumed a 20 GB/s ceiling). 20 tok/s single-token would need
+  ≤1.25 GB/token, i.e. roughly 3.5 bits per weight for the always-active layers
+  instead of 4.25.
+* **Speculation is the only way past that ceiling**, and IK implements it
+  (MTP self-speculation, output-exact). On this CPU it is limited by compute,
+  not memory: a 2-token verify pass costs 1.55× a plain step, because the
+  second token brings its own 8 experts per layer and the int8 kernels are
+  compute-bound once two tokens share each weight read. With the real weights
+  the MTP head's acceptance was 77–89%, and speculation took 200-token answers
+  from 12.7 to 13.8 tok/s on average (+9%). The engine pauses drafting
+  automatically when acceptance falls below 50%. A controlled test on the
+  synthetic model, counting the cost of replaying rejected drafts, put the
+  break-even point nearer 80% acceptance on this CPU.
+* **Power.** The i5-6300U is held at 15 W after ~28 s, which costs ≈25–35% of
+  burst speed in long generations, and the desktop session itself (compositor,
+  IDE) takes most of one hardware thread.
+
+So on this machine, measured on 2026-12-12 with the real model, the result is
+13.5–14.4 tok/s with speculation (12.6–12.8 tok/s plain) on 200-token answers
+and 13.5 tok/s over a 600-token answer, i.e. roughly 70% of the 20 tok/s target.
+The 600-token runs (~44 s) did not show the drop to ≈7.1 tok/s that earlier
+measurements attributed to the 15 W limit. The largest practical factor is free
+RAM: the same binary gave 5.2 tok/s when the desktop had been pushed into swap.
+
+### Why the sustained regime is slower: memory and compute share the power budget
+
+Measured for 60 s each under the 15 W limit: pure streaming reads sustain
+16 GB/s, the Q4 kernel on cache-resident data sustains 36 GMAC/s, but the real
+mat-vec (both at once) reaches 10 GB/s ≈ 18 GMAC/s, i.e. 10/16 + 18/36 ≈ 1.
+At the power cap, bytes moved and multiply-adds draw from the same budget, so
+their costs add rather than overlap. Per token that is roughly
+2.95 GMAC / 36 + 1.4 GB / 16 ≈ 82 + 87 ms, which matches the ~150 ms observed
+without speculation: in this regime every byte *and* every multiply-add has to
+go, and neither alone is the bottleneck.
+
+### What was tried to get closer (all measured on the real model)
+
+| idea | outcome |
+|---|---|
+| idle worker threads block on a futex after 30 µs instead of spinning | **+8.5% sustained**: spinning cores were spending the shared 15 W budget |
+| MTP draft head scores the first 65 536 vocabulary rows (was 32 768) | acceptance 79% → 86%, +4% |
+| speculation depth K = 2 / 3 | 2.54 / 1.95 tokens per pass but slower than K = 1 (each extra verified token costs ~0.55 of a plain step) |
+| acceptance-window adaptive policy (instead of comparing step timings, which drift with the clock) | no more false pauses of drafting |
+| vectorised D<|im_end|>

@@ -1,0 +1,22 @@
+Choosing between a **Monolithic Architecture** and a **Microservices Architecture** is one of the most critical decisions in software engineering. Neither is inherently "better"; the right choice depends on your team size, project scale, business goals, and operational maturity.
+
+Here’s a detailed comparison of the advantages and disadvantages of each.
+
+---
+
+## 🏛️ Monolithic Architecture
+
+A monolith is a single, unified codebase where all components (UI, business logic, data access) are interconnected and run as a single service.
+
+### ✅ Advantages
+1. **Simplicity in Development & Testing**
+   - Single codebase means easier navigation, debugging, and testing.
+   - No need for complex inter-service communication protocols (e.g., gRPC, REST) during development.
+2. **Easier Deployment**
+   - Deploying a single artifact (e.g., a `.jar`, `.war`, or binary) is straightforward.
+   - No need for orchestration tools like Kubernetes or service meshes.
+3. **Performance**
+   - In-process calls are faster than network calls (HTTP/gRPC).
+   - Lower latency due to no network overhead between components.
+4. **Transactional Integrity**
+   - ACID transactions are

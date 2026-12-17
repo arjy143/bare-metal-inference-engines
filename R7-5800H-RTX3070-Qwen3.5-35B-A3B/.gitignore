@@ -1,0 +1,7 @@
+build/
+qe
+test-cpu-quants
+bench-cpu-moe
+bench-scaling
+bench-gemv
+calib/*.bin

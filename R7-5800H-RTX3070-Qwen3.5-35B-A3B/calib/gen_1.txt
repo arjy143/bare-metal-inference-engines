@@ -1,0 +1,40 @@
+```python
+def merge_sorted_lists(list1: list, list2: list) -> list:
+    """
+    Merges two sorted lists into one sorted list.
+    
+    Args:
+        list1: A sorted list of comparable elements.
+        list2: A sorted list of comparable elements.
+    
+    Returns:
+        A new list containing all elements from list1 and list2 in sorted order.
+    """
+    merged = []
+    i, j = 0, 0
+    
+    # Traverse both lists and append the smaller element to merged
+    while i < len(list1) and j < len(list2):
+        if list1[i] <= list2[j]:
+            merged.append(list1[i])
+            i += 1
+        else:
+            merged.append(list2[j])
+            j += 1
+    
+    # Append any remaining elements from list1
+    while i < len(list1):
+        merged.append(list1[i])
+        i += 1
+    
+    # Append any remaining elements from list2
+    while j < len(list2):
+        merged.append(list2[j])
+        j += 1
+    
+    return merged
+```
+
+## Time Complexity Explanation
+
+The time

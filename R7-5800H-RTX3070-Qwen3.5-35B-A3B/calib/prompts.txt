@@ -1,0 +1,15 @@
+Write a Python function that merges two sorted lists into one sorted list, then explain its time complexity.
+Explain the main causes of the First World War in a few paragraphs.
+Write a short story about a lighthouse keeper who discovers a message in a bottle.
+What are the advantages and disadvantages of a microservices architecture compared with a monolith?
+A train travels 120 km in 1.5 hours and then 80 km in 1 hour. What is its average speed over the whole trip? Show your reasoning.
+Write a bash script that finds the ten largest files under a directory and prints their sizes in human-readable form.
+Summarise the plot of Romeo and Juliet and discuss its main themes.
+Give me a recipe for a vegetarian lasagne, with a shopping list.
+Explain how public-key cryptography works, using an analogy a teenager would understand.
+Write a SQL query that returns the top 5 customers by total order value in the last 30 days, and explain each clause.
+Translate into French and German: "The meeting has been moved to Thursday afternoon because the manager is travelling."
+Write a C++ class for a thread-safe bounded queue using a mutex and condition variables.
+What is the difference between a virus and a bacterium? How do antibiotics work?
+Draft a polite email to a landlord asking for a broken heater to be repaired.
+Explain gradient descent and backpropagation for training neural networks, with the key equations.
