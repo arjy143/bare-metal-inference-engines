@@ -1,0 +1,20 @@
+# Gradient Descent and Backpropagation in Neural Networks
+
+## 1. Overview
+
+Training a neural network involves **minimizing a loss function** by adjusting weights and biases. This is done through two complementary mechanisms:
+
+- **Gradient Descent**: The optimization algorithm that updates parameters.
+- **Backpropagation**: The algorithm that computes the gradients of the loss with respect to each parameter.
+
+---
+
+## 2. Forward Pass
+
+Consider a simple feedforward neural network with one hidden layer.
+
+### Notation
+- Input: $ \mathbf{x} \in \mathbb{R}^{n} $
+- Weights: $ \mathbf{W}^{(1)} \in \mathbb{R}^{h \times n} $, $ \mathbf{W}^{(2)} \in \mathbb{R}^{m \times h} $
+- Biases: $ \mathbf{b}^{(1)} \in \mathbb{R}^{h} $, $ \mathbf{b}^{(2)} \in \mathbb{R}^{m} $
+- Activation function: $ \sigma(\cdot) $ (e.g., ReLU, sigmoid,

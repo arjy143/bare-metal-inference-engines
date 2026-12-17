@@ -1,0 +1,19 @@
+Imagine you and your friend Alex want to send each other secret notes in class, but you’re worried the teacher (or a nosy classmate) might peek at them.
+
+Here’s how **Public-Key Cryptography** (also called Asymmetric Cryptography) works, using the **"Magic Padlock" Analogy**.
+
+### 🎒 The Setup
+
+1. **You have a padlock and a key.**
+2. **The padlock is your *Public Key*.**  
+   → You can give copies of this padlock to anyone (Alex, your crush, your group chat). It’s "public" because everyone can see it.
+3. **The key that opens the padlock is your *Private Key*.**  
+   → You keep this hidden under your mattress. Only you have it. It’s "private" because if someone else gets it, they can read your secrets.
+
+---
+
+### 📩 How You Send a Secret Note to Alex
+
+1. **Alex gives you their padlock (Public Key).**  
+   → Maybe they left it on their desk, or emailed it to you. You don’t need to keep it secret.
+2. **You put your note in a small box and lock it with *their* pad

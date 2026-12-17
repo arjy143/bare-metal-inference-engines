@@ -1,0 +1,24 @@
+```bash
+#!/bin/bash
+
+# Find the ten largest files under the specified directory (or current directory if not provided)
+# and print their sizes in human-readable form.
+
+# Default to current directory if no argument is provided
+DIR="${1:-.}"
+
+# Check if the directory exists
+if [ ! -d "$DIR" ]; then
+    echo "Error: Directory '$DIR' does not exist." >&2
+    exit 1
+fi
+
+# Find all regular files, get their sizes in bytes, sort numerically in descending order,
+# take the top 10, and format the sizes in human-readable form using du.
+find "$DIR" -type f -printf '%s %p\n' 2>/dev/null | sort -rn | head -n 10 | while read -r size filepath; do
+    # Use du to get human-readable size for the file
+    du -h "$filepath" 2>/dev/null | cut -f1
+    # Print the filepath as well for context
+    echo "$filepath"
+done
+```

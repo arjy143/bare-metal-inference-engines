@@ -1,0 +1,22 @@
+To find the average speed of the train over the whole trip, we must use the definition of average speed, which is the **total distance traveled** divided by the **total time taken**.
+
+$$ \text{Average Speed} = \frac{\text{Total Distance}}{\text{Total Time}} $$
+
+### Step 1: Calculate the Total Distance
+The train travels in two segments:
+1.  First segment: $120 \text{ km}$
+2.  Second segment: $80 \text{ km}$
+
+$$ \text{Total Distance} = 120 \text{ km} + 80 \text{ km} = 200 \text{ km} $$
+
+### Step 2: Calculate the Total Time
+The train travels for two durations:
+1.  First segment: $1.5 \text{ hours}$
+2.  Second segment: $1 \text{ hour}$
+
+$$ \text{Total Time} = 1.5 \text{ hours} + 1 \text{ hour} = 2.5 \text{ hours} $$
+
+### Step 3: Calculate the Average Speed
+Now, divide the total distance by the total time:
+
+$$ \text

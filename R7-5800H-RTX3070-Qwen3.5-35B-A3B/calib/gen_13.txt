@@ -1,0 +1,12 @@
+Based on your request, here is a detailed breakdown of the differences between viruses and bacteria, followed by an explanation of the mechanism of antibiotics.
+
+### Part 1: Differences Between a Virus and a Bacterium
+
+While both are microscopic pathogens that can cause disease, they are fundamentally different in structure, size, and biological nature.
+
+| Feature | Bacteria | Virus |
+| :--- | :--- | :--- |
+| **Classification** | Living organisms (Prokaryotes). They are single-celled. | Non-living. They are considered "obligate intracellular parasites" (not truly alive outside a host). |
+| **Size** | Larger (measured in **micrometers**). Usually 1–10 µm. | Much smaller (measured in **nanometers**). Usually 20–300 nm. |
+| **Structure** | Complex cells with a cell wall, cell membrane, cytoplasm, and genetic material (DNA/RNA). | Simple structure: Genetic material (DNA or RNA) wrapped in a protein coat (capsid), sometimes with a lipid envelope. |
+| **Reproduction** | **Independent**. They reproduce via binary fission (splitting in two) on their own
